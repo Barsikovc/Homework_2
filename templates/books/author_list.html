@@ -5,6 +5,18 @@
 {% block content %}
 <h1>Авторы</h1>
 
+<form method="get" style="margin-bottom:20px;">
+    <input type="text" name="q" placeholder="Поиск по имени, стране, биографии..." value="{{ q }}" class="form-input" style="max-width:400px; display:inline-block;">
+    <button type="submit" class="btn">Найти</button>
+    {% if q %}
+        <a href="{% url 'books:author_list' %}" class="btn">Сбросить</a>
+    {% endif %}
+</form>
+
+{% if q %}
+    <p><em>Найдено: {{ page_obj.paginator.count }}</em></p>
+{% endif %}
+
 {% if user.is_author %}
     <p><a href="{% url 'books:author_create' %}" class="btn">Добавить автора</a></p>
 {% endif %}
@@ -26,17 +38,17 @@
     {% endfor %}
 
     {% if is_paginated %}
-        <div>
+        <div class="pagination">
             {% if page_obj.has_previous %}
-                <a href="?page={{ page_obj.previous_page_number }}" class="btn">← Назад</a>
+                <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}" class="btn">← Назад</a>
             {% endif %}
-            Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+            <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
             {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}" class="btn">Вперёд →</a>
+                <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}" class="btn">Вперёд →</a>
             {% endif %}
         </div>
     {% endif %}
 {% else %}
-    <p>Пока авторов нет.</p>
+    <p>{% if q %}По запросу ничего не найдено.{% else %}Пока авторов нет.{% endif %}</p>
 {% endif %}
 {% endblock %}

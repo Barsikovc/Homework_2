@@ -1,6 +1,7 @@
 """Views для приложения books (CBV)."""
 import logging
 
+from django.db import models
 from django.shortcuts import get_object_or_404
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -24,7 +25,7 @@ logger = logging.getLogger('homework.requests')
 # ============ BOOK ============
 
 class BookListView(ListView):
-    """Список всех книг."""
+    """Список всех книг с поиском и пагинацией."""
 
     model = Book
     template_name = 'books/book_list.html'
@@ -32,8 +33,23 @@ class BookListView(ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        """Оптимизирует запрос."""
-        return Book.objects.select_related('genre', 'author', 'owner')
+        """Фильтрует по поисковому запросу."""
+        qs = Book.objects.select_related('genre', 'author', 'owner')
+        q = self.request.GET.get('q', '').strip()
+        if q:
+            qs = qs.filter(
+                models.Q(title__icontains=q) |
+                models.Q(description__icontains=q) |
+                models.Q(author__name__icontains=q) |
+                models.Q(genre__name__icontains=q)
+            ).distinct()
+        return qs
+
+    def get_context_data(self, **kwargs):
+        """Добавляет поисковый запрос в контекст."""
+        ctx = super().get_context_data(**kwargs)
+        ctx['q'] = self.request.GET.get('q', '')
+        return ctx
 
 
 class BookDetailView(DetailView):
@@ -157,11 +173,29 @@ class BookToggleActiveView(ModeratorRequiredMixin, UpdateView):
 # ============ GENRE ============
 
 class GenreListView(ListView):
-    """Список жанров."""
+    """Список жанров с поиском."""
 
     model = Genre
     template_name = 'books/genre_list.html'
     context_object_name = 'genres'
+    paginate_by = 10
+
+    def get_queryset(self):
+        """Фильтрует по поисковому запросу."""
+        qs = Genre.objects.all()
+        q = self.request.GET.get('q', '').strip()
+        if q:
+            qs = qs.filter(
+                models.Q(name__icontains=q) |
+                models.Q(description__icontains=q)
+            )
+        return qs
+
+    def get_context_data(self, **kwargs):
+        """Добавляет поисковый запрос."""
+        ctx = super().get_context_data(**kwargs)
+        ctx['q'] = self.request.GET.get('q', '')
+        return ctx
 
 
 class GenreDetailView(DetailView):
@@ -213,12 +247,30 @@ class GenreDeleteView(AuthorRequiredMixin, DeleteView):
 # ============ AUTHOR (родословная) ============
 
 class AuthorListView(ListView):
-    """Список авторов."""
+    """Список авторов с поиском и пагинацией."""
 
     model = Author
     template_name = 'books/author_list.html'
     context_object_name = 'authors'
     paginate_by = 10
+
+    def get_queryset(self):
+        """Фильтрует по поисковому запросу."""
+        qs = Author.objects.all()
+        q = self.request.GET.get('q', '').strip()
+        if q:
+            qs = qs.filter(
+                models.Q(name__icontains=q) |
+                models.Q(bio__icontains=q) |
+                models.Q(country__icontains=q)
+            )
+        return qs
+
+    def get_context_data(self, **kwargs):
+        """Добавляет поисковый запрос."""
+        ctx = super().get_context_data(**kwargs)
+        ctx['q'] = self.request.GET.get('q', '')
+        return ctx
 
 
 class AuthorDetailView(DetailView):
@@ -272,8 +324,33 @@ class AuthorDeleteView(AuthorRequiredMixin, DeleteView):
     template_name = 'books/author_confirm_delete.html'
     success_url = reverse_lazy('books:author_list')
 
-
 # ============ REVIEWS ============
+class ReviewListView(ListView):
+    """Список всех отзывов с поиском и пагинацией."""
+
+    model = Review
+    template_name = 'books/review_list.html'
+    context_object_name = 'reviews'
+    paginate_by = 10
+
+    def get_queryset(self):
+        """Фильтрует по тексту отзыва, названию книги и автору отзыва."""
+        qs = Review.objects.select_related('user', 'book')
+        q = self.request.GET.get('q', '').strip()
+        if q:
+            qs = qs.filter(
+                models.Q(text__icontains=q) |
+                models.Q(book__title__icontains=q) |
+                models.Q(user__username__icontains=q)
+            )
+        return qs
+
+    def get_context_data(self, **kwargs):
+        """Добавляет поисковый запрос."""
+        ctx = super().get_context_data(**kwargs)
+        ctx['q'] = self.request.GET.get('q', '')
+        return ctx
+
 
 class ReviewCreateView(LoginRequiredMixin, CreateView):
     """Создание отзыва на книгу."""

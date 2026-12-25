@@ -12,7 +12,11 @@ urlpatterns = [
     path('books/<int:pk>/', views.BookDetailView.as_view(), name='book_detail'),
     path('books/<int:pk>/update/', views.BookUpdateView.as_view(), name='book_update'),
     path('books/<int:pk>/delete/', views.BookDeleteView.as_view(), name='book_delete'),
-    path('books/<int:pk>/toggle-active/', views.BookToggleActiveView.as_view(), name='book_toggle_active'),
+    path(
+        'books/<int:pk>/toggle-active/',
+        views.BookToggleActiveView.as_view(),
+        name='book_toggle_active',
+    ),
 
     # Genre
     path('genres/', views.GenreListView.as_view(), name='genre_list'),
@@ -28,8 +32,13 @@ urlpatterns = [
     path('authors/<int:pk>/update/', views.AuthorUpdateView.as_view(), name='author_update'),
     path('authors/<int:pk>/delete/', views.AuthorDeleteView.as_view(), name='author_delete'),
 
-    # Review
-    path('books/<int:book_pk>/reviews/create/', views.ReviewCreateView.as_view(), name='review_create'),
+    # Reviews
+    path('reviews/', views.ReviewListView.as_view(), name='review_list'),
+    path(
+        'books/<int:book_pk>/reviews/create/',
+        views.ReviewCreateView.as_view(),
+        name='review_create',
+    ),
     path('reviews/<int:pk>/update/', views.ReviewUpdateView.as_view(), name='review_update'),
     path('reviews/<int:pk>/delete/', views.ReviewDeleteView.as_view(), name='review_delete'),
 ]

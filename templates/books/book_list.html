@@ -6,6 +6,18 @@
 {% block content %}
 <h1>Книги</h1>
 
+<form method="get" style="margin-bottom:20px;">
+    <input type="text" name="q" placeholder="Поиск по названию, автору, жанру..." value="{{ q }}" class="form-input" style="max-width:400px; display:inline-block;">
+    <button type="submit" class="btn">Найти</button>
+    {% if q %}
+        <a href="{% url 'books:book_list' %}" class="btn">Сбросить</a>
+    {% endif %}
+</form>
+
+{% if q %}
+    <p><em>Результаты поиска по запросу: «{{ q }}» — найдено {{ page_obj.paginator.count }}</em></p>
+{% endif %}
+
 {% if books %}
     {% for book in books %}
         <div class="book-card">
@@ -45,18 +57,18 @@
         </div>
     {% endfor %}
 
-    <div class="pagination">
-        {% if is_paginated %}
+    {% if is_paginated %}
+        <div class="pagination">
             {% if page_obj.has_previous %}
-                <a href="?page={{ page_obj.previous_page_number }}" class="btn">← Назад</a>
+                <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}" class="btn">← Назад</a>
             {% endif %}
             <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
             {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}" class="btn">Вперёд →</a>
+                <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}" class="btn">Вперёд →</a>
             {% endif %}
-        {% endif %}
-    </div>
+        </div>
+    {% endif %}
 {% else %}
-    <p>Пока книг нет.</p>
+    <p>{% if q %}По запросу ничего не найдено.{% else %}Пока книг нет.{% endif %}</p>
 {% endif %}
 {% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Все отзывы{% endblock %}
+
+{% block content %}
+<h1>Все отзывы</h1>
+
+<form method="get" style="margin-bottom:20px;">
+    <input type="text" name="q" placeholder="Поиск по тексту, книге, пользователю..." value="{{ q }}" class="form-input" style="max-width:400px; display:inline-block;">
+    <button type="submit" class="btn">Найти</button>
+    {% if q %}
+        <a href="{% url 'books:review_list' %}" class="btn">Сбросить</a>
+    {% endif %}
+</form>
+
+{% if q %}
+    <p><em>Найдено: {{ page_obj.paginator.count }}</em></p>
+{% endif %}
+
+{% if reviews %}
+    {% for review in reviews %}
+        <div class="book-card">
+            <p>
+                <strong>{{ review.user.username }}</strong>
+                на книгу <a href="{% url 'books:book_detail' review.book.pk %}">«{{ review.book.title }}»</a>
+                — {{ review.rating }}/5
+            </p>
+            <p>{{ review.text }}</p>
+            <p><small>{{ review.created_at|date:"d.m.Y H:i" }}</small></p>
+            {% if review.user == user or user.is_staff %}
+                <a href="{% url 'books:review_update' review.pk %}" class="btn">Изменить</a>
+                <a href="{% url 'books:review_delete' review.pk %}" class="btn">Удалить</a>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}" class="btn">← Назад</a>
+            {% endif %}
+            <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}" class="btn">Вперёд →</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% else %}
+    <p>{% if q %}По запросу ничего не найдено.{% else %}Отзывов пока нет.{% endif %}</p>
+{% endif %}
+{% endblock %}
